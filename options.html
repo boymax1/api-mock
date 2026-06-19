@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="zh-CN">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>API Mock 配置</title>
+    <link rel="stylesheet" href="options.css" />
+  </head>
+  <body>
+    <main class="container">
+      <header class="page-header">
+        <div>
+          <h1>API Mock 配置</h1>
+          <p>配置扩展生效的网站，以及每个 API 对应的 mock 响应。</p>
+        </div>
+        <label class="switch">
+          <input id="enabled" type="checkbox" />
+          <span>启用扩展</span>
+        </label>
+      </header>
+
+      <section class="card">
+        <div class="section-title">
+          <h2>适用网站</h2>
+          <span>每行一个通配符，例如 https://www.example.com/*</span>
+        </div>
+        <textarea id="sitePatterns" rows="5" spellcheck="false"></textarea>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
+          <h2>API Mock 规则</h2>
+          <button id="addRule" type="button">新增规则</button>
+        </div>
+        <div id="rules"></div>
+      </section>
+
+      <footer class="actions">
+        <span id="status" role="status"></span>
+        <button id="reset" class="secondary" type="button">恢复示例配置</button>
+        <button id="save" type="button">保存配置</button>
+      </footer>
+    </main>
+
+    <template id="ruleTemplate">
+      <article class="rule">
+        <div class="rule-header">
+          <label>
+            <input class="rule-enabled" type="checkbox" />
+            启用
+          </label>
+          <button class="remove-rule secondary" type="button">删除</button>
+        </div>
+
+        <label>
+          API 匹配
+          <input
+            class="api-pattern"
+            type="text"
+            placeholder="*/api/company/company/get_company_renew_info*"
+          />
+        </label>
+
+        <div class="grid">
+          <label>
+            匹配方式
+            <select class="match-type">
+              <option value="wildcard">通配符</option>
+              <option value="regex">正则</option>
+            </select>
+          </label>
+          <label>
+            Mock 模式
+            <select class="mock-mode">
+              <option value="replace">替换响应</option>
+              <option value="mergeJson">合并 JSON</option>
+            </select>
+          </label>
+        </div>
+
+        <label>
+          Mock 数据
+          <textarea
+            class="mock-body"
+            rows="8"
+            spellcheck="false"
+            placeholder='{&#10;  "code": 0&#10;}'
+          ></textarea>
+        </label>
+      </article>
+    </template>
+
+    <script src="shared-config.js"></script>
+    <script src="options.js"></script>
+  </body>
+</html>

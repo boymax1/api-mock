@@ -1,0 +1,162 @@
+:root {
+  color-scheme: light;
+  --bg: #f6f8fb;
+  --border: #dce3ee;
+  --text: #162033;
+  --muted: #687386;
+  --primary: #0b7cff;
+  --primary-hover: #0069dc;
+  --danger: #d92d20;
+  --card: #ffffff;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  background: var(--bg);
+  color: var(--text);
+  font: 14px/1.5 -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
+}
+
+button,
+input,
+select,
+textarea {
+  font: inherit;
+}
+
+button {
+  border: 0;
+  border-radius: 8px;
+  background: var(--primary);
+  color: #fff;
+  cursor: pointer;
+  padding: 8px 14px;
+}
+
+button:hover {
+  background: var(--primary-hover);
+}
+
+button.secondary {
+  border: 1px solid var(--border);
+  background: #fff;
+  color: var(--text);
+}
+
+button.secondary:hover {
+  background: #f0f4f9;
+}
+
+.container {
+  max-width: 920px;
+  margin: 0 auto;
+  padding: 32px 20px;
+}
+
+.page-header,
+.section-title,
+.actions,
+.rule-header {
+  align-items: center;
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+}
+
+.page-header {
+  margin-bottom: 24px;
+}
+
+h1,
+h2,
+p {
+  margin: 0;
+}
+
+h1 {
+  font-size: 26px;
+}
+
+h2 {
+  font-size: 18px;
+}
+
+p,
+.section-title span {
+  color: var(--muted);
+}
+
+.switch {
+  align-items: center;
+  display: flex;
+  gap: 8px;
+  white-space: nowrap;
+}
+
+.card,
+.rule {
+  background: var(--card);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  box-shadow: 0 8px 24px rgb(12 25 54 / 6%);
+}
+
+.card {
+  margin-bottom: 18px;
+  padding: 20px;
+}
+
+.rule {
+  margin-top: 16px;
+  padding: 16px;
+}
+
+label {
+  display: block;
+  font-weight: 600;
+  margin-top: 14px;
+}
+
+label:first-child {
+  margin-top: 0;
+}
+
+input[type="text"],
+select,
+textarea {
+  border: 1px solid var(--border);
+  border-radius: 8px;
+  color: var(--text);
+  margin-top: 6px;
+  padding: 9px 10px;
+  width: 100%;
+}
+
+textarea {
+  font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace;
+  resize: vertical;
+}
+
+.grid {
+  display: grid;
+  gap: 14px;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+}
+
+.actions {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+
+#status {
+  color: var(--muted);
+  margin-right: auto;
+}
+
+#status.error {
+  color: var(--danger);
+}
