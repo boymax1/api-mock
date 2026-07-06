@@ -2,6 +2,10 @@
 
 用于将指定网站里的指定 API 响应替换为配置的 mock 数据。
 
+## 环境要求
+
+- Chrome **111** 或更高版本（扩展在 `document_start` 通过 `world: "MAIN"` 注入页面拦截脚本，需 Chrome 111+）
+
 ## 安装
 
 1. 打开 Chrome 扩展管理页：`chrome://extensions/`
