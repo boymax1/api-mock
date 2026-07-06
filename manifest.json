@@ -21,14 +21,16 @@
   "content_scripts": [
     {
       "matches": ["<all_urls>"],
-      "js": ["shared-config.js", "content-script.js"],
-      "run_at": "document_start"
-    }
-  ],
-  "web_accessible_resources": [
+      "js": ["page-interceptor.js"],
+      "run_at": "document_start",
+      "world": "MAIN",
+      "all_frames": true
+    },
     {
-      "resources": ["page-interceptor.js"],
-      "matches": ["<all_urls>"]
+      "matches": ["<all_urls>"],
+      "js": ["shared-config.js", "content-script.js"],
+      "run_at": "document_start",
+      "all_frames": true
     }
   ],
   "icons": {

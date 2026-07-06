@@ -1,20 +1,5 @@
 const PAGE_CONFIG_EVENT = "API_MOCK_EXTENSION_CONFIG";
 
-function injectPageInterceptor() {
-  if (document.documentElement.dataset.apiMockInjected === "true") return Promise.resolve();
-  document.documentElement.dataset.apiMockInjected = "true";
-
-  return new Promise((resolve) => {
-    const script = document.createElement("script");
-    script.src = chrome.runtime.getURL("page-interceptor.js");
-    script.onload = () => {
-      script.remove();
-      resolve();
-    };
-    (document.head || document.documentElement).appendChild(script);
-  });
-}
-
 function sendConfigToPage(config) {
   window.postMessage(
     {
@@ -22,10 +7,10 @@ function sendConfigToPage(config) {
       type: PAGE_CONFIG_EVENT,
       payload: {
         enabled: isSiteEnabledForUrl(config, location.href),
-        rules: getEnabledRulesForUrl(config, location.href)
-      }
+        rules: getEnabledRulesForUrl(config, location.href),
+      },
     },
-    "*"
+    "*",
   );
 }
 
@@ -34,7 +19,7 @@ async function loadAndSendConfig() {
   sendConfigToPage(result[API_MOCK_STORAGE_KEY] || DEFAULT_CONFIG);
 }
 
-injectPageInterceptor().then(loadAndSendConfig);
+loadAndSendConfig();
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
   if (areaName === "sync" && changes[API_MOCK_STORAGE_KEY]) {

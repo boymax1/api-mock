@@ -12,7 +12,10 @@
   }
 
   function wildcardToRegExp(pattern) {
-    const escaped = normalizePattern(pattern).replace(/[|\\{}()[\]^$+?.]/g, "\\$&");
+    const escaped = normalizePattern(pattern).replace(
+      /[|\\{}()[\]^$+?.]/g,
+      "\\$&",
+    );
     return new RegExp(`^${escaped.replace(/\*/g, ".*")}$`);
   }
 
@@ -34,7 +37,9 @@
   function findRule(url) {
     if (!currentConfig.enabled) return null;
     return (currentConfig.rules || []).find((rule) => {
-      return rule.enabled && matchesPattern(url, rule.apiPattern, rule.matchType);
+      return (
+        rule.enabled && matchesPattern(url, rule.apiPattern, rule.matchType)
+      );
     });
   }
 
@@ -57,9 +62,10 @@
 
     const result = { ...target };
     Object.entries(source).forEach(([key, value]) => {
-      result[key] = isPlainObject(value) && isPlainObject(result[key])
-        ? mergeJson(result[key], value)
-        : value;
+      result[key] =
+        isPlainObject(value) && isPlainObject(result[key])
+          ? mergeJson(result[key], value)
+          : value;
     });
     return result;
   }
@@ -92,7 +98,8 @@
   }
 
   window.addEventListener("message", (event) => {
-    if (event.source !== window || event.data?.source !== "api-mock-extension") return;
+    if (event.source !== window || event.data?.source !== "api-mock-extension")
+      return;
     if (event.data.type !== CONFIG_EVENT) return;
     currentConfig = event.data.payload || { enabled: false, rules: [] };
   });
@@ -117,7 +124,7 @@
     return new Response(mockText, {
       status: response.status,
       statusText: response.statusText,
-      headers
+      headers,
     });
   };
 
@@ -130,24 +137,36 @@
     const rule = findRule(this.__apiMockUrl || "");
 
     if (rule) {
-      this.addEventListener("readystatechange", function apiMockReadyStateChange() {
-        if (this.readyState !== 4) return;
-        if (this.responseType && this.responseType !== "text" && this.responseType !== "json") return;
+      this.addEventListener(
+        "readystatechange",
+        function apiMockReadyStateChange() {
+          if (this.readyState !== 4) return;
+          if (
+            this.responseType &&
+            this.responseType !== "text" &&
+            this.responseType !== "json"
+          )
+            return;
 
-        try {
-          const originalText = this.responseType === "json"
-            ? JSON.stringify(this.response)
-            : this.responseText || "";
-          const mockText = buildMockBody(originalText, rule);
+          try {
+            const originalText =
+              this.responseType === "json"
+                ? JSON.stringify(this.response)
+                : this.responseText || "";
+            const mockText = buildMockBody(originalText, rule);
 
-          Object.defineProperty(this, "responseText", { value: mockText });
-          Object.defineProperty(this, "response", {
-            value: this.responseType === "json" ? parseMaybeJson(mockText) : mockText
-          });
-        } catch (error) {
-          console.warn("[API Mock] Failed to rewrite XHR response:", error);
-        }
-      });
+            Object.defineProperty(this, "responseText", { value: mockText });
+            Object.defineProperty(this, "response", {
+              value:
+                this.responseType === "json"
+                  ? parseMaybeJson(mockText)
+                  : mockText,
+            });
+          } catch (error) {
+            console.warn("[API Mock] Failed to rewrite XHR response:", error);
+          }
+        },
+      );
     }
 
     return originalSend.apply(this, arguments);
