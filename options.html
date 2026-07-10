@@ -21,10 +21,21 @@
 
       <section class="card">
         <div class="section-title">
+          <h2>内置配置</h2>
+        </div>
+        <div id="builtInPresets" class="preset-list"></div>
+      </section>
+
+      <section class="card">
+        <div class="section-title">
           <h2>适用网站</h2>
-          <span>每行一个通配符，例如 https://www.example.com/*</span>
         </div>
         <textarea id="sitePatterns" rows="5" spellcheck="false"></textarea>
+        <p>每行一个通配符，例如<code>"https://www.example.com/*"</code>。</p>
+        <p>
+          支持以<code>"# 注释内容"</code
+          >形式进行注释，注释内容不保存，重新打开配置页面后会自动删除。
+        </p>
       </section>
 
       <section class="card">
@@ -54,11 +65,7 @@
 
         <label>
           API 匹配
-          <input
-            class="api-pattern"
-            type="text"
-            placeholder="*/api/company/company/get_company_renew_info*"
-          />
+          <input class="api-pattern" type="text" placeholder="*/api/example*" />
         </label>
 
         <div class="grid">

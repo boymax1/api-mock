@@ -15,8 +15,7 @@ const DISABLED_ICON = {
 };
 
 async function getConfig() {
-  const result = await chrome.storage.sync.get(API_MOCK_STORAGE_KEY);
-  return result[API_MOCK_STORAGE_KEY] || DEFAULT_CONFIG;
+  return loadStoredConfig();
 }
 
 async function updateActionIcon(tabId, url) {
@@ -42,10 +41,8 @@ async function updateAllTabs() {
 }
 
 chrome.runtime.onInstalled.addListener(async () => {
-  const result = await chrome.storage.sync.get(API_MOCK_STORAGE_KEY);
-  if (!result[API_MOCK_STORAGE_KEY]) {
-    await chrome.storage.sync.set({ [API_MOCK_STORAGE_KEY]: DEFAULT_CONFIG });
-  }
+  const config = await loadStoredConfig();
+  await saveStoredConfig(config);
   await updateAllTabs();
 });
 
@@ -61,7 +58,7 @@ chrome.tabs.onUpdated.addListener((tabId, changeInfo, tab) => {
 });
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName === "sync" && changes[API_MOCK_STORAGE_KEY]) {
+  if (isStoredConfigChange(changes, areaName)) {
     updateAllTabs();
   }
 });
