@@ -1,4 +1,5 @@
 const enabledInput = document.querySelector("#enabled");
+const builtInPresetsContainer = document.querySelector("#builtInPresets");
 const sitePatternsInput = document.querySelector("#sitePatterns");
 const rulesContainer = document.querySelector("#rules");
 const ruleTemplate = document.querySelector("#ruleTemplate");
@@ -6,6 +7,32 @@ const saveButton = document.querySelector("#save");
 const addRuleButton = document.querySelector("#addRule");
 const resetButton = document.querySelector("#reset");
 const statusText = document.querySelector("#status");
+let preservedBuiltInPresets = {};
+
+function renderBuiltInPresets(config) {
+  builtInPresetsContainer.replaceChildren();
+  const buildInPresets = Object.entries(BUILTIN_PRESETS);
+  if (buildInPresets.length === 0) {
+    builtInPresetsContainer.textContent = "暂无";
+    return;
+  }
+
+  buildInPresets.forEach(([key, preset]) => {
+    const label = document.createElement("label");
+    label.className = "switch preset-switch";
+
+    const input = document.createElement("input");
+    input.type = "checkbox";
+    input.dataset.presetKey = key;
+    input.checked = Boolean(config.builtInPresets[key]);
+
+    const text = document.createElement("span");
+    text.textContent = preset.label;
+
+    label.append(input, text);
+    builtInPresetsContainer.append(label);
+  });
+}
 
 function createRule(rule = {}) {
   const fragment = ruleTemplate.content.cloneNode(true);
@@ -25,10 +52,22 @@ function createRule(rule = {}) {
 }
 
 function renderConfig(config) {
-  enabledInput.checked = config.enabled;
-  sitePatternsInput.value = (config.sitePatterns || []).join("\n");
+  const normalized = normalizeConfig(config);
+  const unknownPresetStates = Object.fromEntries(
+    Object.entries(preservedBuiltInPresets).filter(
+      ([key]) => !Object.prototype.hasOwnProperty.call(BUILTIN_PRESETS, key),
+    ),
+  );
+  preservedBuiltInPresets = {
+    ...unknownPresetStates,
+    ...normalized.builtInPresets,
+  };
+
+  enabledInput.checked = normalized.enabled;
+  renderBuiltInPresets(normalized);
+  sitePatternsInput.value = (normalized.sitePatterns || []).join("\n");
   rulesContainer.replaceChildren();
-  (config.rules || []).forEach(createRule);
+  (normalized.rules || []).forEach(createRule);
 }
 
 function getRulesFromForm() {
@@ -44,13 +83,28 @@ function getRulesFromForm() {
   );
 }
 
+function getBuiltInPresetsFromForm() {
+  const builtInPresets = { ...preservedBuiltInPresets };
+  builtInPresetsContainer
+    .querySelectorAll("[data-preset-key]")
+    .forEach((input) => {
+      builtInPresets[input.dataset.presetKey] = input.checked;
+    });
+  return builtInPresets;
+}
+
+function parseSitePatternsInput(value) {
+  return value
+    .split("\n")
+    .map((pattern) => pattern.trim())
+    .filter((pattern) => pattern && !pattern.startsWith("# "));
+}
+
 function getConfigFromForm() {
   return {
     enabled: enabledInput.checked,
-    sitePatterns: sitePatternsInput.value
-      .split("\n")
-      .map((pattern) => pattern.trim())
-      .filter(Boolean),
+    builtInPresets: getBuiltInPresetsFromForm(),
+    sitePatterns: parseSitePatternsInput(sitePatternsInput.value),
     rules: getRulesFromForm(),
   };
 }
@@ -87,8 +141,7 @@ function setStatus(message, isError = false) {
 }
 
 async function loadConfig() {
-  const result = await chrome.storage.sync.get(API_MOCK_STORAGE_KEY);
-  renderConfig(result[API_MOCK_STORAGE_KEY] || DEFAULT_CONFIG);
+  renderConfig(await loadStoredConfig());
 }
 
 async function saveConfig() {
@@ -99,8 +152,13 @@ async function saveConfig() {
     return;
   }
 
-  await chrome.storage.sync.set({ [API_MOCK_STORAGE_KEY]: config });
-  setStatus(`配置已保存：${new Date().toLocaleString()}`);
+  try {
+    await saveStoredConfig(config);
+    setStatus(`配置已保存：${new Date().toLocaleString()}`);
+  } catch (error) {
+    console.error("[API Mock] Failed to save config:", error);
+    setStatus("保存配置失败，请检查 Mock 数据大小或浏览器存储权限。", true);
+  }
 }
 
 addRuleButton.addEventListener("click", () => createRule());

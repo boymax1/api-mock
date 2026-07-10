@@ -15,14 +15,13 @@ function sendConfigToPage(config) {
 }
 
 async function loadAndSendConfig() {
-  const result = await chrome.storage.sync.get(API_MOCK_STORAGE_KEY);
-  sendConfigToPage(result[API_MOCK_STORAGE_KEY] || DEFAULT_CONFIG);
+  sendConfigToPage(await loadStoredConfig());
 }
 
 loadAndSendConfig();
 
 chrome.storage.onChanged.addListener((changes, areaName) => {
-  if (areaName === "sync" && changes[API_MOCK_STORAGE_KEY]) {
-    sendConfigToPage(changes[API_MOCK_STORAGE_KEY].newValue || DEFAULT_CONFIG);
+  if (isStoredConfigChange(changes, areaName)) {
+    sendConfigToPage(normalizeConfig(changes[API_MOCK_STORAGE_KEY].newValue));
   }
 });

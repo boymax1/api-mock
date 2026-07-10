@@ -97,6 +97,17 @@ p,
   white-space: nowrap;
 }
 
+.preset-list {
+  display: grid;
+  gap: 12px;
+  margin-top: 14px;
+}
+
+.preset-list .preset-switch {
+  font-weight: 600;
+  margin: 0;
+}
+
 .card,
 .rule {
   background: var(--card);
@@ -143,8 +154,16 @@ textarea {
 
 .grid {
   display: grid;
+  align-items: start;
   gap: 14px;
   grid-template-columns: repeat(2, minmax(0, 1fr));
+  margin-top: 14px;
+}
+
+.grid label {
+  display: flex;
+  flex-direction: column;
+  margin-top: 0;
 }
 
 .actions {
